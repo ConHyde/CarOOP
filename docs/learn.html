@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarOOP — Learn · Visualize · Solve · Quiz</title>
+<style>
+  :root { --pri:#9b6bff; --cy:#00e5ff; }
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 880px; margin: 0 auto 4rem; padding: 0 1rem; color: #e6e6e6; background: #0e1117; }
+  h1 { color: #b794ff; font-size: 1.35rem; margin: 1rem 0 .3rem; }
+  nav { position: sticky; top: 0; z-index: 10; display: flex; gap: .4rem; flex-wrap: wrap; padding: .6rem 0; background: #0e1117ee; backdrop-filter: blur(6px); border-bottom: 1px solid #30363d; }
+  nav button { font: inherit; font-weight: 700; padding: .4rem .9rem; border: 1px solid #30363d; border-radius: 20px; background: #161b22; color: #c8d1da; cursor: pointer; }
+  nav button.active { background: var(--pri); color: #fff; border-color: var(--pri); }
+  section { display: none; }
+  section.active { display: block; }
+  .note { background: #2a2118; border-left: 4px solid #ffd24a; padding: .7rem 1rem; border-radius: 0 6px 6px 0; font-size: 14px; margin: 1.1rem 0; }
+  .step, .item, .vizbox { border: 1px solid #30363d; border-radius: 10px; padding: 1.1rem 1.2rem; margin: 1.4rem 0; background: #11161d; }
+  .step h2, .item h2, .vizbox h2 { margin: 0 0 .2rem; color: #ff3da6; font-size: 1.12rem; }
+  .kicker { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--pri); font-weight: 700; }
+  .why { background: #1a1330; border-left: 4px solid var(--pri); padding: .6rem .9rem; border-radius: 0 6px 6px 0; margin: .8rem 0; font-size: 15px; }
+  pre { background: #161b22; padding: .7rem 1rem; border-radius: 6px; overflow-x: auto; border: 1px solid #30363d; margin: .5rem 0; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .label { font-weight: 600; color: #ffd24a; margin: .8rem 0 .3rem; }
+  textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, Menlo, monospace; font-size: 14px;
+             padding: .6rem; border: 1px solid #30363d; border-radius: 6px; background: #0b0f14; color: #c8e1ff; min-height: 80px; }
+  input, select { font: inherit; padding: .35rem .5rem; border: 1px solid #30363d; border-radius: 6px; background: #0b0f14; color: #c8e1ff; }
+  button.act { font: inherit; padding: .35rem .9rem; border: 0; border-radius: 6px; background: var(--pri); color: #fff; cursor: pointer; margin: .5rem .4rem .2rem 0; font-weight: 600; }
+  button.ghost { background: #30363d; color: #c8d1da; }
+  .out { white-space: pre-wrap; font-family: ui-monospace, Menlo, monospace; font-size: 14px; padding: .5rem .7rem; border-radius: 6px; margin-top: .5rem; min-height: 1.2rem; }
+  .pass { background: #0c2b1a; color: #3fb950; border: 1px solid #238636; }
+  .fail { background: #241a10; color: #ffcf6b; border: 1px solid #9e6a1b; }
+  .hint { background: #11212e; border-left: 3px solid var(--cy); padding: .4rem .7rem; border-radius: 0 5px 5px 0; margin-top: .5rem; font-size: 14px; }
+  .bar { height: 10px; background: #21262d; border-radius: 6px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: linear-gradient(90deg,var(--pri),var(--cy)); transition: width .3s; }
+  .barlabel { font-size: 13px; color: #9aa4ad; margin-top: .3rem; }
+  .locked { background: #161b22; border: 1px dashed #555; border-radius: 6px; padding: .8rem 1rem; margin-top: .7rem; color: #8b949e; }
+  .solution { background: #0c2b1a; border: 1px solid #238636; border-radius: 6px; padding: .3rem 1rem; margin-top: .7rem; }
+  .solution .label { color: #3fb950; }
+  .garage { display: grid; grid-template-columns: repeat(auto-fill,minmax(190px,1fr)); gap: .6rem; margin-top: .7rem; }
+  .carcard { border: 1px solid #30363d; border-radius: 8px; padding: .6rem .7rem; background: #0b0f14; font-size: 14px; position: relative; }
+  .carcard .nm { font-weight: 700; color: var(--cy); }
+  .carcard .ty { font-size: 12px; color: var(--pri); }
+  .bubble { display:inline-block; background:#ffd24a; color:#1a1a1a; font-weight:700; border-radius:10px; padding:1px 8px; margin-left:.3rem; }
+  .tree { font-family: ui-monospace, Menlo, monospace; font-size: 14px; line-height: 1.7; }
+  .tree .base { color: var(--cy); font-weight: 700; }
+  .tree .sub { color: var(--pri); font-weight: 700; }
+  .tree .inh { color: #3fb950; }
+  .tree .ovr { color: #ff3da6; }
+  #count, #spawnCount { font-weight: 700; color: var(--cy); }
+</style>
+</head>
+<body>
+
+<h1>🚗 CarOOP — learn the codebase, hands-on</h1>
+<nav>
+  <button data-tab="learn" class="active">📚 Learn</button>
+  <button data-tab="viz">🎮 Visualize</button>
+  <button data-tab="solutions">🔐 Solutions</button>
+  <button data-tab="quiz">🧠 Quiz</button>
+</nav>
+
+<p class="note">⚠️ Browsers can't compile C#. <b>Learn</b> &amp; <b>Solutions</b> pattern-match the C# syntax of
+   this repo's classes. <b>Visualize</b> runs <b>real JavaScript objects</b> that mirror <code>Car</code>,
+   <code>SportsCar</code>, <code>ItalianSportsCar</code> and <code>FlyingCar</code> one-for-one — so the
+   builds you see actually execute. The real project: <code>dotnet run</code>.</p>
+
+<!-- ===================== LEARN ===================== -->
+<section id="tab-learn" class="active">
+  <div class="bar"><div id="fill"></div></div>
+  <div class="barlabel" id="progress">0 of 9 steps cleared</div>
+  <p>Rebuild this repo's <code>Car</code> hierarchy one idea at a time. Read the example, change one small thing, Check.</p>
+  <div id="steps"></div>
+  <div class="step">
+    <span class="kicker">Recap — the real classes</span>
+    <h2>What you just rebuilt</h2>
+    <pre><code>public class Car
+{
+    public Car(string make, string model, string vin, GloveBox gloveBox)
+    { Make = make; Model = model; VIN = vin; GloveBox = gloveBox; }
+
+    public string Make { get; set; }
+    private string VIN { get; set; }            // ENCAPSULATION
+    public string CarInfo =&gt; VIN;               // read-only window
+    public GloveBox GloveBox { get; set; }       // COMPOSITION (has-a)
+
+    public virtual void SetCarSound() { CarSound = "Brum"; }   // POLYMORPHISM
+}
+
+public class SportsCar : Car                     // INHERITANCE
+{
+    public SportsCar(...) : base(make, model, vin, gloveBox) { Convertible = convertible; }
+    public bool Convertible { get; set; }
+}
+
+public class ItalianSportsCar : SportsCar
+{
+    public override void SetCarSound() { CarSound = "Purrrrrrr"; }   // OVERRIDE
+}</code></pre>
+  </div>
+</section>
+
+<!-- ===================== VISUALIZE ===================== -->
+<section id="tab-viz">
+  <p>Live JS clones of the repo's classes. Each pillar, running.</p>
+
+  <div class="vizbox">
+    <span class="kicker">Pillar 1 — Class &amp; Object</span>
+    <h2>🛠️ Build cars from the blueprints</h2>
+    <div class="why">One class, many objects. Each card is an independent object with its own <code>Make/Model</code>.</div>
+    <div>
+      <input id="mk" placeholder="make (Nissan)" size="10">
+      <input id="md" placeholder="model (GTR)" size="10">
+      <select id="ty">
+        <option value="car">Car</option>
+        <option value="sports">SportsCar</option>
+        <option value="italian">ItalianSportsCar</option>
+        <option value="flying">FlyingCar</option>
+      </select>
+      <button class="act" onclick="spawn()">new ▶</button>
+      <button class="act ghost" onclick="clearGarage()">clear</button>
+      <span class="barlabel">objects: <span id="spawnCount">0</span></span>
+    </div>
+    <div class="garage" id="garage"></div>
+  </div>
+
+  <div class="vizbox">
+    <span class="kicker">Pillar 2 — Encapsulation</span>
+    <h2>🔐 Private VIN + computed GloveBoxVolume</h2>
+    <div class="why"><code>VIN</code> is <code>private</code> — readable only through <code>CarInfo</code>.
+       <code>GloveBoxVolume</code> is a get-only computed property: it derives volume and guards against a
+       zero-size box, so callers can't store a wrong value.</div>
+    <div>
+      W <input id="gw" type="number" value="10" style="width:4.5rem">
+      H <input id="gh" type="number" value="10" style="width:4.5rem">
+      D <input id="gd" type="number" value="10" style="width:4.5rem">
+      <button class="act" onclick="calcVol()">compute GloveBoxVolume</button>
+      <button class="act ghost" onclick="hackVin()">car.VIN = "FAKE"  ✗</button>
+    </div>
+    <div class="out" id="encOut"></div>
+  </div>
+
+  <div class="vizbox">
+    <span class="kicker">Pillar 3 — Inheritance</span>
+    <h2>🌳 The class tree of this repo</h2>
+    <div class="why">Subclasses inherit the parent's members (green) and add or override only what differs (pink).</div>
+    <div class="tree" id="tree"></div>
+  </div>
+
+  <div class="vizbox">
+    <span class="kicker">Pillar 4 — Polymorphism</span>
+    <h2>🔊 Rev every engine — same call, different sound</h2>
+    <div class="why">Calling <code>SetCarSound()</code> on each car: <code>ItalianSportsCar</code> overrides it
+       (<code>"Purrrrrrr"</code>); everyone else uses the inherited default (<code>"Brum"</code>).
+       Build some cars in Pillar 1, then rev.</div>
+    <button class="act" onclick="revAll()">🔊 SetCarSound() on all</button>
+    <div class="garage" id="soundGarage"></div>
+    <div class="out" id="revOut"></div>
+  </div>
+</section>
+
+<!-- ===================== SOLUTIONS ===================== -->
+<section id="tab-solutions">
+  <p class="note">Each lesson solution is <b>locked</b>. Solve the <b>twin task</b> (same concept, new class/values)
+     to unlock the matching answer. Unlocked: <span id="count">0 / 9</span></p>
+  <div id="list"></div>
+</section>
+
+<!-- ===================== QUIZ ===================== -->
+<section id="tab-quiz">
+  <p>Pick an answer — instant feedback and the reason. <span id="score">0 / 8 correct</span></p>
+  <div id="quiz"></div>
+</section>
+
+<script>
+const norm = s => s.replace(/\s+/g, " ").trim();
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll("section").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById("tab-" + b.dataset.tab).classList.add("active");
+});
+
+/* ===================== LEARN ===================== */
+const steps = [
+  { pillar:"Classes & Objects", title:"1 · A class is a blueprint",
+    why:"A <b>class</b> is the design; an <b>object</b> is one car built with <code>new</code>.",
+    example:`public class Car { }\nCar c = new Car(...);   // one object`,
+    label:"Fill the keyword that declares a blueprint:", start:`public ____ Car { }`,
+    checks:[[/public\s+class\s+Car\b/i,"Not yet — a blueprint needs the declaring keyword."]],
+    hints:["A blueprint is declared with one short keyword.","It's <code>class</code>."] },
+  { pillar:"Classes & Objects", title:"2 · Give the car a property",
+    why:"A car remembers things via <b>properties</b> — like <code>Make</code> in <code>Car.cs</code>.",
+    example:`public class Car {\n    public string Make { get; set; }\n}`,
+    label:"Add a <code>string</code> property called <code>Model</code>:",
+    start:`public class Car {\n    public string Make { get; set; }\n    // add Model here\n}`,
+    checks:[[/public\s+string\s+Model\s*\{\s*get\s*;\s*set\s*;\s*\}/i,"Mirror the Make line but name it Model."]],
+    hints:["Copy the Make line; change <code>Make</code>→<code>Model</code>.","<code>public string Model { get; set; }</code>"] },
+  { pillar:"Classes & Objects", title:"3 · The constructor stores the arguments",
+    why:"<code>new Car(\"Nissan\", \"GTR\", ...)</code> passes values to the <b>constructor</b>, which assigns them.",
+    example:`public Car(string make, string model, ...) {\n    Make = make;\n    Model = model;\n}`,
+    label:"Store the <code>make</code> parameter into the <code>Make</code> property (repo uses <code>this.</code>):",
+    start:`public Car(string make, string model) {\n    ____\n    Model = model;\n}`,
+    checks:[[/this\.Make\s*=\s*make\s*;/i,"Use this.Property = parameter; (as Car.cs does)."]],
+    hints:["The repo writes <code>this.Make = make;</code>.","<code>this.Make = make;</code>"] },
+  { pillar:"Classes & Objects", title:"4 · A method does something",
+    why:"<code>Car.cs</code> has <code>StartCar()</code> which flips a flag.",
+    example:`public void StopCar() {\n    IsCarStarted = false;\n}`,
+    label:"Finish <code>StartCar()</code> so it sets <code>IsCarStarted</code> to <code>true</code>:",
+    start:`public void StartCar() {\n    ____\n}`,
+    checks:[[/IsCarStarted\s*=\s*true\s*;/i,"Set IsCarStarted = true;"]],
+    hints:["Mirror StopCar() but set it to true.","<code>IsCarStarted = true;</code>"] },
+  { pillar:"Encapsulation", title:"5 · Hide the VIN",
+    why:"In <code>Car.cs</code> the <code>VIN</code> is <b>private</b> — internal only, not part of the public surface.",
+    example:`public string Make { get; set; }   // public\nprivate string VIN { get; set; }   // internal only`,
+    label:"Make <code>VIN</code> accessible only inside the class — fill the modifier:",
+    start:`____ string VIN { get; set; }`,
+    checks:[[/private\s+string\s+VIN\s*\{\s*get\s*;\s*set\s*;\s*\}/i,"Which modifier means 'only inside this class'?"]],
+    hints:["The opposite of <code>public</code>.","It's <code>private</code>."] },
+  { pillar:"Encapsulation", title:"6 · Expose it read-only",
+    why:"<code>Car.cs</code> surfaces the private VIN through a get-only <b>computed property</b>: <code>CarInfo =&gt; VIN;</code>.",
+    example:`private string VIN { get; set; }\npublic string CarInfo => VIN;   // read-only window`,
+    label:"Expose <code>VIN</code> read-only as <code>CarInfo</code> — fill the expression body:",
+    start:`public string CarInfo ____;`,
+    checks:[[/public\s+string\s+CarInfo\s*=>\s*VIN\s*;/i,"Use an expression body: => VIN;"]],
+    hints:["An expression-bodied property uses <code>=&gt;</code>.","<code>=&gt; VIN</code>"] },
+  { pillar:"Inheritance", title:"7 · A SportsCar IS a Car",
+    why:"A subclass inherits everything. In C#, a colon <code>:</code> means 'inherits from'.",
+    example:`public class SportsCar : Car {\n    // has Make, Model, VIN, SetCarSound()...\n}`,
+    label:"Make <code>SportsCar</code> inherit from <code>Car</code>:", start:`public class SportsCar ____ Car {\n}`,
+    checks:[[/class\s+SportsCar\s*:\s*Car/i,"What symbol means 'inherits from'?"]],
+    hints:["A single colon between the class names.","<code>: Car</code>"] },
+  { pillar:"Inheritance", title:"8 · Reuse the parent with base(...)",
+    why:"<code>SportsCar</code> calls <code>Car</code>'s constructor with <code>: base(...)</code>.",
+    example:`public SportsCar(string make, string model, string vin, GloveBox gloveBox, bool convertible)\n    : base(make, model, vin, gloveBox) { Convertible = convertible; }`,
+    label:"Chain to the parent constructor, passing all four base args:",
+    start:`public SportsCar(string make, string model, string vin, GloveBox gloveBox, bool convertible)\n    ____\n{ Convertible = convertible; }`,
+    checks:[[/:\s*base\s*\(\s*make\s*,\s*model\s*,\s*vin\s*,\s*gloveBox\s*\)/i,"Call the parent with base(make, model, vin, gloveBox)."]],
+    hints:["Use <code>: base(...)</code> with the four Car args.","<code>: base(make, model, vin, gloveBox)</code>"] },
+  { pillar:"Polymorphism", title:"9 · ItalianSportsCar sounds different",
+    why:"<code>Car</code> marks <code>SetCarSound()</code> as <code>virtual</code>; <code>ItalianSportsCar</code> <code>override</code>s it to purr.",
+    example:`// Car.cs:  public virtual void SetCarSound() { CarSound = "Brum"; }\npublic override void SetCarSound() { CarSound = "Purrrrrrr"; }`,
+    label:"Fill the keyword that replaces the parent's version:",
+    start:`public ____ void SetCarSound() { CarSound = "Purrrrrrr"; }`,
+    checks:[[/public\s+override\s+void\s+SetCarSound/i,"The child must declare it's replacing the parent method."]],
+    hints:["Parent said <code>virtual</code>; child says the matching keyword.","It's <code>override</code>."] },
+];
+const cleared = new Set(), hintCount = {}, originals = {};
+document.getElementById("steps").innerHTML = steps.map((s,i)=>{const n=i+1;return `<div class="step">
+  <span class="kicker">${s.pillar}</span><h2>${s.title}</h2><div class="why">${s.why}</div>
+  <div class="label">📖 Example to read:</div><pre><code>${esc(s.example)}</code></pre>
+  <div class="label">${s.label}</div><textarea id="L_t${n}">${esc(s.start)}</textarea>
+  <div><button class="act" onclick="lcheck(${n})">Check</button>
+  <button class="ghost act" onclick="lhint(${n})">Hint</button>
+  <button class="ghost act" onclick="lreset(${n})">Reset</button></div>
+  <div id="L_h${n}"></div><div class="out" id="L_o${n}"></div></div>`;}).join("");
+steps.forEach((s,i)=>originals[i+1]=s.start);
+function lhint(n){const s=steps[n-1];hintCount[n]=hintCount[n]||0;if(hintCount[n]>=s.hints.length)return;
+  const d=document.createElement("div");d.className="hint";d.innerHTML="💡 "+s.hints[hintCount[n]];
+  document.getElementById("L_h"+n).appendChild(d);hintCount[n]++;}
+function lcheck(n){const s=steps[n-1],src=norm(document.getElementById("L_t"+n).value),out=document.getElementById("L_o"+n);
+  const bad=s.checks.find(([re])=>!re.test(src));
+  if(bad){out.textContent="✗ "+bad[1]+"  (try Hint)";out.className="out fail";}
+  else{out.textContent="✓ Got it! You used "+s.pillar.toLowerCase()+".";out.className="out pass";cleared.add(n);lprog();}}
+function lprog(){const p=Math.round(cleared.size/steps.length*100);document.getElementById("fill").style.width=p+"%";
+  document.getElementById("progress").textContent=`${cleared.size} of ${steps.length} steps cleared`+(cleared.size===steps.length?" — four pillars! 🏆":"");}
+function lreset(n){document.getElementById("L_t"+n).value=originals[n];document.getElementById("L_h"+n).innerHTML="";
+  hintCount[n]=0;const o=document.getElementById("L_o"+n);o.textContent="";o.className="out";}
+lprog();
+
+/* ===================== VISUALIZE — real JS clones of the repo's classes ===================== */
+class GloveBox { constructor(w,h,d){ this.widthCm=w; this.heightCm=h; this.depthCm=d; } }
+class Car {
+  #vin;
+  constructor(make, model, vin, gloveBox) { this.make=make; this.model=model; this.#vin=vin; this.gloveBox=gloveBox; this.carSound=""; this.isCarStarted=false; }
+  get carInfo() { return this.#vin; }                 // read-only window onto private VIN
+  get gloveBoxVolume() {                              // computed + guarded
+    const g = this.gloveBox;
+    if (!g || g.depthCm===0 || g.widthCm===0 || g.heightCm===0) return 0;
+    return g.depthCm * g.widthCm * g.heightCm;
+  }
+  startCar() { this.isCarStarted = true; }
+  stopCar()  { this.isCarStarted = false; }
+  setCarSound() { this.carSound = "Brum"; }           // virtual default
+}
+class SportsCar extends Car {
+  constructor(make, model, vin, gloveBox, convertible) { super(make, model, vin, gloveBox); this.convertible = convertible; }
+}
+class ItalianSportsCar extends SportsCar {
+  setCarSound() { this.carSound = "Purrrrrrr"; }      // override
+}
+class FlyingCar extends Car {
+  constructor(make, model, vin, gloveBox) { super(make, model, vin, gloveBox); this.isFlying = false; }
+  flyCar() { this.isFlying = true; }
+}
+const TYPE = {
+  car:{emoji:"🚗"}, sports:{emoji:"🏎️"}, italian:{emoji:"🏎️🇮🇹"}, flying:{emoji:"🚁"}
+};
+let vin = 1000, garage = [];
+function spawn() {
+  const make = (document.getElementById("mk").value || "Nissan").trim();
+  const model = (document.getElementById("md").value || "GTR").trim();
+  const t = document.getElementById("ty").value;
+  const gb = new GloveBox(10,10,10);
+  const id = "VIN" + (++vin);
+  const car = t==="sports" ? new SportsCar(make,model,id,gb,true)
+            : t==="italian" ? new ItalianSportsCar(make,model,id,gb,true)
+            : t==="flying" ? new FlyingCar(make,model,id,gb)
+            : new Car(make,model,id,gb);
+  garage.push({ car, t });
+  renderGarage();
+}
+function clearGarage(){ garage=[]; renderGarage(); document.getElementById("soundGarage").innerHTML=""; document.getElementById("revOut").textContent=""; }
+function renderGarage() {
+  document.getElementById("spawnCount").textContent = garage.length;
+  document.getElementById("garage").innerHTML = garage.map(({car,t}) => `
+    <div class="carcard">
+      <div class="nm">${TYPE[t].emoji} ${esc(car.make)} ${esc(car.model)}</div>
+      <div class="ty">${car.constructor.name}</div>
+      <div>CarInfo (VIN): ${esc(car.carInfo)}</div>
+      <div style="color:#3fb950">isCar: ${car instanceof Car}</div>
+    </div>`).join("") || `<div class="barlabel">garage empty — build a car above.</div>`;
+}
+renderGarage();
+
+function calcVol() {
+  const w=+document.getElementById("gw").value, h=+document.getElementById("gh").value, d=+document.getElementById("gd").value;
+  const c = new Car("Demo","Demo","VIN0", new GloveBox(w,h,d));
+  const out = document.getElementById("encOut");
+  if (c.gloveBoxVolume === 0)
+    out.innerHTML = `GloveBoxVolume = <b>0</b> — guard triggered (a dimension is 0). The computed property protects against a nonsense volume.`;
+  else
+    out.innerHTML = `GloveBoxVolume = <b>${c.gloveBoxVolume}</b> cm³ (= ${w} × ${h} × ${d}). It's derived, so you can never set a wrong value directly.`;
+  out.className = "out pass";
+}
+function hackVin() {
+  const c = new Car("Demo","Demo","VIN-SECRET", new GloveBox(10,10,10));
+  const out = document.getElementById("encOut");
+  out.innerHTML = `✗ Can't. <code>VIN</code> is private — outside code may READ it via <code>CarInfo</code> ("${c.carInfo}") ` +
+    `but not write it. In C# <code>car.VIN = "FAKE"</code> wouldn't even compile.`;
+  out.className = "out fail";
+}
+
+document.getElementById("tree").innerHTML = `
+<span class="base">Car</span>  (base)
+  <span class="inh">Make, Model, VIN(private), GloveBox</span>   ← properties + composition
+  <span class="inh">StartCar(), StopCar()</span>
+  <span class="ovr">virtual SetCarSound() = "Brum"</span>
+   │
+   ├── <span class="sub">SportsCar</span> : Car
+   │      <span class="inh">inherits all of Car</span>
+   │      + bool Convertible
+   │      │
+   │      └── <span class="sub">ItalianSportsCar</span> : SportsCar
+   │             <span class="inh">inherits Car + SportsCar</span>
+   │             <span class="ovr">override SetCarSound() = "Purrrrrrr"</span>
+   │
+   └── <span class="sub">FlyingCar</span> : Car
+          <span class="inh">inherits all of Car</span>
+          + IsFlying, FlyCar()`;
+
+function revAll() {
+  const out = document.getElementById("revOut");
+  if (!garage.length) { out.textContent = "Build some cars in Pillar 1 first."; out.className = "out fail"; return; }
+  garage.forEach(({car}) => car.setCarSound());   // same call on every car
+  document.getElementById("soundGarage").innerHTML = garage.map(({car,t}) => `
+    <div class="carcard">
+      <div class="nm">${TYPE[t].emoji} ${esc(car.make)} ${esc(car.model)}</div>
+      <div class="ty">${car.constructor.name}</div>
+      <div>SetCarSound() → <span class="bubble">${esc(car.carSound)}</span></div>
+    </div>`).join("");
+  const purrs = garage.filter(({car}) => car.carSound === "Purrrrrrr").length;
+  out.textContent = `One SetCarSound() call per car → ${purrs} purr, ${garage.length-purrs} brum. Same method, different result = polymorphism.`;
+  out.className = "out pass";
+}
+
+/* ===================== SOLUTIONS ===================== */
+const items = [
+  { c:"Step 1 · A class is a blueprint", twin:"Twin: declare a blueprint <code>Garage</code> — fill the keyword:", start:`public ____ Garage { }`, check:/public\s+class\s+Garage\b/i, miss:"A blueprint needs the declaring keyword.", reveal:`public class Car { }` },
+  { c:"Step 2 · A property", twin:"Twin: add a <code>string</code> property <code>Brand</code>:", start:`public class Garage {\n    // add Brand here\n}`, check:/public\s+string\s+Brand\s*\{\s*get\s*;\s*set\s*;\s*\}/i, miss:"Declare: public string Brand { get; set; }", reveal:`public string Model { get; set; }` },
+  { c:"Step 3 · Constructor assigns", twin:"Twin: store <code>brand</code> into <code>Brand</code> using <code>this.</code>:", start:`public Garage(string brand) {\n    ____\n}`, check:/this\.Brand\s*=\s*brand\s*;/i, miss:"Use this.Brand = brand;", reveal:`this.Make = make;` },
+  { c:"Step 4 · A method", twin:"Twin: finish <code>Open()</code> so it sets <code>IsOpen</code> to <code>true</code>:", start:`public void Open() {\n    ____\n}`, check:/IsOpen\s*=\s*true\s*;/i, miss:"Set IsOpen = true;", reveal:`IsCarStarted = true;` },
+  { c:"Step 5 · Private field", twin:"Twin: make <code>KeyCode</code> (int) private:", start:`____ int KeyCode { get; set; }`, check:/private\s+int\s+KeyCode\s*\{\s*get\s*;\s*set\s*;\s*\}/i, miss:"Restrict access to inside the class.", reveal:`private string VIN { get; set; }` },
+  { c:"Step 6 · Read-only computed property", twin:"Twin: expose <code>KeyCode</code> read-only as <code>Code</code>:", start:`public int Code ____;`, check:/public\s+int\s+Code\s*=>\s*KeyCode\s*;/i, miss:"Use an expression body: => KeyCode;", reveal:`public string CarInfo => VIN;` },
+  { c:"Step 7 · Inheritance", twin:"Twin: make <code>Workshop</code> inherit from <code>Garage</code>:", start:`public class Workshop ____ Garage {\n}`, check:/class\s+Workshop\s*:\s*Garage/i, miss:"Use a colon between the class names.", reveal:`public class SportsCar : Car` },
+  { c:"Step 8 · base(...)", twin:"Twin: chain to the parent, passing <code>brand</code>:", start:`public Workshop(string brand)\n    ____\n{ }`, check:/:\s*base\s*\(\s*brand\s*\)/i, miss:"Add : base(brand).", reveal:`: base(make, model, vin, gloveBox)` },
+  { c:"Step 9 · Polymorphism (override)", twin:"Twin: override <code>Describe()</code> — fill the keyword:", start:`public ____ string Describe() => "fast";`, check:/public\s+override\s+string\s+Describe/i, miss:"The child declares it's replacing the parent's version.", reveal:`public override void SetCarSound()` },
+];
+const unlocked = new Set(), sOrig = items.map(it => it.start);
+document.getElementById("list").innerHTML = items.map((it,i) => `
+  <div class="item"><span class="kicker">Locked solution</span><h2>${it.c}</h2>
+    <div class="label">${it.twin}</div><textarea id="S_t${i}">${esc(it.start)}</textarea>
+    <div><button class="act" onclick="ssolve(${i})">Unlock</button>
+    <button class="ghost act" onclick="sreset(${i})">Reset</button></div>
+    <div class="out" id="S_o${i}"></div>
+    <div id="S_sol${i}" class="locked">🔒 Solution hidden — solve the twin task to reveal it.</div></div>`).join("");
+function ssolve(i){const it=items[i],src=norm(document.getElementById("S_t"+i).value),out=document.getElementById("S_o"+i);
+  if(!it.check.test(src)){out.textContent="✗ "+it.miss;out.className="out fail";return;}
+  out.textContent="✓ Concept proven — solution unlocked.";out.className="out pass";
+  const sol=document.getElementById("S_sol"+i);sol.className="solution";
+  sol.innerHTML=`<div class="label">🔓 ${it.c} — solution:</div><pre><code>${esc(it.reveal)}</code></pre>`;
+  unlocked.add(i);document.getElementById("count").textContent=`${unlocked.size} / ${items.length}`;}
+function sreset(i){document.getElementById("S_t"+i).value=sOrig[i];const o=document.getElementById("S_o"+i);o.textContent="";o.className="out";
+  const sol=document.getElementById("S_sol"+i);sol.className="locked";sol.innerHTML="🔒 Solution hidden — solve the twin task to reveal it.";
+  unlocked.delete(i);document.getElementById("count").textContent=`${unlocked.size} / ${items.length}`;}
+
+/* ===================== QUIZ ===================== */
+const quiz = [
+  { stem:"<code>Car alexasCar = new Car(\"Nissan\", \"GTR\", ...);</code> — what is <code>alexasCar</code>?",
+    opts:["The class","An object (one instance of Car)","A method","An enum"], a:1,
+    why:"<code>Car</code> is the class; <code>alexasCar</code> is an object built with <code>new</code>." },
+  { stem:"Why is <code>VIN</code> declared <code>private</code> in Car.cs?",
+    opts:["To make it faster","So only the class can access it; it's exposed read-only via CarInfo","So nobody can read it ever","Because it's a string"], a:1,
+    why:"Encapsulation: <code>private</code> hides it; <code>CarInfo => VIN</code> gives a read-only window." },
+  { stem:"In SportsCar, what does <code>: base(make, model, vin, gloveBox)</code> do?",
+    opts:["Creates a second car","Calls Car's constructor to reuse its setup","Deletes the base class","Renames SportsCar"], a:1,
+    why:"It chains to the parent (Car) constructor — C#'s way to reuse base setup." },
+  { stem:"ItalianSportsCar overrides SetCarSound() to \"Purrrrrrr\". What does <code>connorsCar</code> (a plain SportsCar) produce?",
+    opts:["\"Purrrrrrr\"","\"Brum\" (inherited default — SportsCar doesn't override it)","Nothing","A compile error"], a:1,
+    why:"SportsCar doesn't override SetCarSound(), so it uses Car's virtual default \"Brum\"." },
+  { stem:"A <code>Car</code> HAS-A <code>GloveBox</code>. That relationship is called…",
+    opts:["Inheritance","Composition","Polymorphism","Encapsulation"], a:1,
+    why:"Holding another object as a field is composition (has-a), distinct from inheritance (is-a)." },
+  { stem:"<code>GloveBoxVolume</code> is a get-only computed property returning 0 if any dimension is 0. Why build it that way?",
+    opts:["To save memory","So volume is always derived & validated — callers can't store a wrong value","To allow setting volume directly","Enums require it"], a:1,
+    why:"It's encapsulation: the value is computed and guarded, never set to something inconsistent." },
+  { stem:"Does <code>ItalianSportsCar</code> have the <code>Convertible</code> property?",
+    opts:["No","Yes — inherited through SportsCar","Only if you re-declare it","Only FlyingCar has it"], a:1,
+    why:"ItalianSportsCar : SportsCar : Car, so it inherits Convertible from SportsCar." },
+  { stem:"<code>ColourEnum</code> gives <code>Colour</code> a fixed set of values. The benefit vs a plain string?",
+    opts:["It's shorter to type","Only valid, named colours are allowed (type-safe)","It runs on the GPU","Strings can't be properties"], a:1,
+    why:"An enum constrains the value to a defined set — no typos, no invalid colours." },
+];
+let quizScore = 0; const answered = new Set();
+document.getElementById("quiz").innerHTML = quiz.map((q,qi) => `
+  <div class="item"><div class="label">${qi+1}. ${q.stem}</div>
+  ${q.opts.map((o,oi)=>`<button class="act ghost" style="display:block;width:100%;text-align:left;margin:.3rem 0" id="q${qi}o${oi}" onclick="answer(${qi},${oi})">${o}</button>`).join("")}
+  <div class="out" id="exp${qi}" style="display:none"></div></div>`).join("");
+function answer(qi,oi){if(answered.has(qi))return;answered.add(qi);const q=quiz[qi],ok=oi===q.a;if(ok)quizScore++;
+  for(let i=0;i<q.opts.length;i++){const b=document.getElementById(`q${qi}o${i}`);b.style.cursor="default";
+    if(i===q.a){b.style.background="#0c2b1a";b.style.color="#3fb950";}else if(i===oi){b.style.background="#2d1418";b.style.color="#ff6b6b";}}
+  const e=document.getElementById("exp"+qi);e.style.display="block";e.className="out";e.innerHTML=(ok?"✓ Correct. ":"✗ Not quite. ")+q.why;
+  const done=answered.size===quiz.length;
+  document.getElementById("score").textContent=`${quizScore} / ${quiz.length} correct`+(done?(quizScore===quiz.length?" — flawless! 🏆":" — review the ✗ ones."):"");}
+</script>
+</body>
+</html>
